@@ -1,0 +1,60 @@
+# Virtual environments
+venv/
+venv310/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Model weights & checkpoints (too large for GitHub)
+*.pth
+*.pth.tar
+*.safetensors
+*.ckpt
+*.bin
+*.onnx
+*.pt
+
+# Large binaries & installers
+*.exe
+*.dll
+*.lib
+*.so
+*.dylib
+
+# Video/media files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wav
+*.mp3
+
+# Embedded git repos (separate projects - clone separately)
+ComfyUI/
+project/SadTalker/
+
+# Output directories
+project/output/
+project/broll/
+project/work/
+
+# IDE & tools
+.claude/
+.playwright-mcp/
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Logs
+*.log
