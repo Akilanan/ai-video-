@@ -1,0 +1,48 @@
+diff --git a/src/utils/videoio.py b/src/utils/videoio.py
+index 08bfbdd..98edc0d 100644
+--- a/src/utils/videoio.py
++++ b/src/utils/videoio.py
+@@ -2,9 +2,21 @@ import shutil
+ import uuid
+ 
+ import os
++import subprocess
+ 
+ import cv2
+ 
++# Resolve an absolute ffmpeg path: this machine has cwd-search disabled and ffmpeg
++# is not on PATH, so a bare 'ffmpeg' in os.system() fails. Use the imageio_ffmpeg
++# bundled binary by absolute path. We invoke it via subprocess with an argument
++# LIST (shell=False) so paths containing spaces (e.g. "ai video") need no quoting
++# and avoid the cmd.exe /c outer-quote-stripping bug.
++try:
++    import imageio_ffmpeg
++    FFMPEG_EXE = imageio_ffmpeg.get_ffmpeg_exe()
++except Exception:
++    FFMPEG_EXE = 'ffmpeg'
++
+ def load_video_to_cv2(input_path):
+     video_stream = cv2.VideoCapture(input_path)
+     fps = video_stream.get(cv2.CAP_PROP_FPS)
+@@ -19,8 +31,8 @@ def load_video_to_cv2(input_path):
+ 
+ def save_video_with_watermark(video, audio, save_path, watermark=False):
+     temp_file = str(uuid.uuid4())+'.mp4'
+-    cmd = r'ffmpeg -y -hide_banner -loglevel error -i "%s" -i "%s" -vcodec copy "%s"' % (video, audio, temp_file)
+-    os.system(cmd)
++    subprocess.run([FFMPEG_EXE, '-y', '-hide_banner', '-loglevel', 'error',
++                    '-i', video, '-i', audio, '-vcodec', 'copy', temp_file], check=True)
+ 
+     if watermark is False:
+         shutil.move(temp_file, save_path)
+@@ -36,6 +48,7 @@ def save_video_with_watermark(video, audio, save_path, watermark=False):
+             dir_path = os.path.dirname(os.path.realpath(__file__))
+             watarmark_path = dir_path+"/../../docs/sadtalker_logo.png"
+ 
+-        cmd = r'ffmpeg -y -hide_banner -loglevel error -i "%s" -i "%s" -filter_complex "[1]scale=100:-1[wm];[0][wm]overlay=(main_w-overlay_w)-10:10" "%s"' % (temp_file, watarmark_path, save_path)
+-        os.system(cmd)
++        subprocess.run([FFMPEG_EXE, '-y', '-hide_banner', '-loglevel', 'error',
++                        '-i', temp_file, '-i', watarmark_path, '-filter_complex',
++                        '[1]scale=100:-1[wm];[0][wm]overlay=(main_w-overlay_w)-10:10', save_path], check=True)
+         os.remove(temp_file)
+\ No newline at end of file
